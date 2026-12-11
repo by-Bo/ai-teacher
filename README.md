@@ -1,30 +1,63 @@
 # AI Teacher · 智课共生
 
-AI Teacher is an educational software project that turns instructor materials into interactive lessons. I led the project and worked on the Java/Spring Boot workflows connecting lesson creation, publication, and student learning.
+Java 17 · [MIT License](LICENSE) · [Citation](CITATION.cff)
 
-## Original teacher-to-student implementation
+**A lesson publication system with role-specific access and a reproducible student response boundary.**
 
-The source excerpts below come from the fused application. They trace the same project identifier from the teacher workspace to the learning page.
+```mermaid
+flowchart LR
+    Teacher["Teacher workspace"] --> Publish["Role-checked publication"]
+    Publish --> View["Student lesson view"]
+    View --> Student["Student reader"]
+```
 
-| Source | Engineering behavior |
+## Overview
+
+A teacher's course project can contain lesson material, learning records, diagnostic logs, and private lab cases. A student needs a released view of the same project, with different fields for catalog and lesson-detail requests. AI Teacher connects both roles through a shared project identifier and projects the published record into a student-facing response. The public artifact exercises three behaviors from the original Java implementation using synthetic fixtures. The related unpublished study examines how courseware question answering uses the active lesson and supplementary evidence. [Research overview](research/README.md)
+
+## My contributions
+
+- Led the AI Teacher project and worked on the Java/Spring Boot workflow connecting instructor materials, course publication, and student learning.
+- Integrated the teacher publish action with the student lesson link and lookup. [Teacher source](original/teacher-publication.md) · [Student source](original/student-lesson.md)
+- Worked on role-aware publication and the student-facing response boundary. [Original backend](original/publication-backend.md) · [Executable Java source](publication-artifact/src/main/java/com/contest/ProjectService.java)
+
+## Repository structure
+
+| Path | What to review |
 | --- | --- |
-| [Teacher workspace and API client](original/teacher-publication.md) | Publish a lesson from an existing project and create its student link. |
-| [Student lesson loader](original/student-lesson.md) | Read the matching published lesson through a signed-in or guest endpoint. |
-| [Spring Boot publication boundary](original/publication-backend.md) | Check the publishing role, reject unpublished records on the student endpoint, and project data into a student-facing view. |
-| [Original Java test excerpts](original/publication-tests.md) | Check that list responses omit content and learning records, public resources hide raw error logs, and hidden lab cases remain private. |
+| [`publication-artifact/`](publication-artifact/) | Original Java publication view, supporting data types, and three executable JUnit tests. |
+| [`research/`](research/) | Research question and evaluation criteria from the unpublished work. |
+| [`original/`](original/) | Source excerpts for the teacher action, student loader, and Spring Boot endpoints. The source notes locate the Vue portal within the fused application. |
+| [`index.html`](index.html), [`src/`](src/) | Standalone reader adapted from the course reader. It uses a synthetic lesson and local browser progress. |
+| [`test/`](test/) | Tests for the standalone reader's state logic. |
 
-The original Vue student portal is a separate frontend entry point in the fused application. [Entry-point notes](original/README.md) explain its relationship to the course learning page.
+## Reproduce the checks
 
-## Standalone student reader demo
-
-This repository also includes a small reader **adapted from the project's course-reader logic**. It uses a synthetic lesson, local browser progress, and authored practice questions. The original implementation excerpts above are the code review entry point for the teacher-to-student workflow.
-
-From the repository root:
+Install **JDK 17** and Maven, then run from the repository root. Verified on macOS 26.2 (arm64) with OpenJDK 17.0.20.1 and Maven 3.9.14.
 
 ```sh
+mvn -B -f publication-artifact/pom.xml test
+```
+
+The Java artifact requires only JUnit at test time. The fixtures are included in the repository. The tests run without model services, a database, or a web server.
+
+| Original Java check | Expected behavior |
+| --- | --- |
+| Catalog response | Omit lesson content, resources, and learning records. |
+| Lesson detail response | Keep ordinary learning resources and suppress raw error-log text and learning records. |
+| Lab task response | Return the count of hidden cases with the published task. |
+
+See the [test methods](publication-artifact/src/test/java/com/contest/PublishedLessonViewTest.java) and [artifact notes](publication-artifact/README.md) for the exact scope.
+
+To run the standalone reader, use Python 3 and Node.js 18 or newer. The state tests were verified with Node.js 25.9.0.
+
+```sh
+node --test
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [the student reader](http://127.0.0.1:8000/). Move to another section and reload to test progress restoration. Narration uses browser text-to-speech when available.
+Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Move between sections and reload to verify learning progress. Narration uses browser text-to-speech when available.
 
-Run `node --test` with Node.js 18 or later for the [reader demo tests](test/study-state.test.mjs). See the [source reference](original/README.md) for the scope of the original excerpts.
+## Citation and acknowledgments
+
+Use the [software citation](CITATION.cff) to cite this artifact. The repository is available under the [MIT License](LICENSE). The original backend uses Spring Boot. The isolated Java artifact uses JUnit for verification.

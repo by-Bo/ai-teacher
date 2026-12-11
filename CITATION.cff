@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this artifact, please cite the software project."
+type: software
+title: "AI Teacher: A Teacher-to-Student Lesson Publication Artifact"
+authors:
+  - family-names: Hu
+    given-names: Boyang
+repository-code: "https://github.com/by-Bo/ai-teacher"
+license: MIT
