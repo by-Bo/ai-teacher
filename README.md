@@ -1,63 +1,67 @@
 # AI Teacher · 智课共生
 
-Java 17 · [MIT License](LICENSE) · [Citation](CITATION.cff)
-
-**A lesson publication system with role-specific access and a reproducible student response boundary.**
+![Java 17](https://img.shields.io/badge/Java-17-475569) [![License: MIT](https://img.shields.io/badge/License-MIT-475569)](LICENSE) [![Manuscript: unpublished](https://img.shields.io/badge/Manuscript-unpublished-475569)](research/README.md)
 
 ```mermaid
 flowchart LR
-    Teacher["Teacher workspace"] --> Publish["Role-checked publication"]
-    Publish --> View["Student lesson view"]
-    View --> Student["Student reader"]
+    Teacher["Teacher workspace"] -->|"Publish project"| API["Role-checked publication"]
+    API -->|"Released project"| View["Student response projection"]
+    View -->|"Catalog or lesson detail"| Student["Student workspace"]
 ```
 
-## Overview
+## Abstract / Overview
 
-A teacher's course project can contain lesson material, learning records, diagnostic logs, and private lab cases. A student needs a released view of the same project, with different fields for catalog and lesson-detail requests. AI Teacher connects both roles through a shared project identifier and projects the published record into a student-facing response. The public artifact exercises three behaviors from the original Java implementation using synthetic fixtures. The related unpublished study examines how courseware question answering uses the active lesson and supplementary evidence. [Research overview](research/README.md)
+Instructor-authored course projects combine lesson materials, learning records, and diagnostic data. Returning the original project record would make more fields available than the student catalog or lesson page needs. AI Teacher preserves the project identifier across publication and applies a different student response projection for each view. In the public synthetic fixture, the lesson-detail projection retains both lesson text fields while reducing exposed learner records and entries containing raw error-log text from one each to zero. These counts describe the software artifact. See the [unpublished study overview](research/README.md) for the courseware question-answering research.
 
-## My contributions
+## Key Contributions / My Role
 
-- Led the AI Teacher project and worked on the Java/Spring Boot workflow connecting instructor materials, course publication, and student learning.
-- Integrated the teacher publish action with the student lesson link and lookup. [Teacher source](original/teacher-publication.md) · [Student source](original/student-lesson.md)
-- Worked on role-aware publication and the student-facing response boundary. [Original backend](original/publication-backend.md) · [Executable Java source](publication-artifact/src/main/java/com/contest/ProjectService.java)
+- Led the project and worked on the Java/Spring Boot workflow connecting teacher-authored lessons, publication, and student access.
+- Integrated the teacher's publishing action and generated lesson link with the student-side lookup for the matching project. [Teacher source](original/teacher-publication.md) · [Student source](original/student-lesson.md)
+- Worked on the role-aware publication API and the student-facing response projection. [Original backend](original/publication-backend.md) · [Runnable Java source](publication-artifact/src/main/java/com/contest/ProjectService.java)
 
-## Repository structure
+## Repository Structure
 
-| Path | What to review |
-| --- | --- |
-| [`publication-artifact/`](publication-artifact/) | Original Java publication view, supporting data types, and three executable JUnit tests. |
-| [`research/`](research/) | Research question and evaluation criteria from the unpublished work. |
-| [`original/`](original/) | Source excerpts for the teacher action, student loader, and Spring Boot endpoints. The source notes locate the Vue portal within the fused application. |
-| [`index.html`](index.html), [`src/`](src/) | Standalone reader adapted from the course reader. It uses a synthetic lesson and local browser progress. |
-| [`test/`](test/) | Tests for the standalone reader's state logic. |
+```text
+publication-artifact/
+  pom.xml                 Java build and pinned test dependencies
+  src/main/java/          Original publication projection and supporting types
+  src/test/java/          Projection checks and response exposure comparison
+original/                 Source excerpts for publishing and student lookup
+research/                 Public overview of the unpublished study
+src/ and index.html       Standalone student reader
+test/                     Reader state and progress checks
+CITATION.cff              Software citation metadata
+```
 
-## Reproduce the checks
+[`reproducesResponseExposureTable`](publication-artifact/src/test/java/com/contest/PublishedLessonViewTest.java#L59) reproduces the table below. The [research overview](research/README.md) records the manuscript's publication status.
 
-Install **JDK 17** and Maven, then run from the repository root. Verified on macOS 26.2 (arm64) with OpenJDK 17.0.20.1 and Maven 3.9.14.
+## Reproducibility & Quick Start
+
+**JDK 17 and Maven.** Verified on macOS 26.2 (arm64) with OpenJDK 17.0.20.1 and Maven 3.9.14. The [POM](publication-artifact/pom.xml) pins the Java artifact dependencies. All inputs are small synthetic fixtures included in the tests.
 
 ```sh
 mvn -B -f publication-artifact/pom.xml test
 ```
 
-The Java artifact requires only JUnit at test time. The fixtures are included in the repository. The tests run without model services, a database, or a web server.
+#### Response exposure comparison
 
-| Original Java check | Expected behavior |
-| --- | --- |
-| Catalog response | Omit lesson content, resources, and learning records. |
-| Lesson detail response | Keep ordinary learning resources and suppress raw error-log text and learning records. |
-| Lab task response | Return the count of hidden cases with the published task. |
+Counts present in one synthetic fixture. The raw project record is the unfiltered reference and the two student columns are produced by the original Java projection.
 
-See the [test methods](publication-artifact/src/test/java/com/contest/PublishedLessonViewTest.java) and [artifact notes](publication-artifact/README.md) for the exact scope.
+| Field or entry present | Raw project record | Student catalog | Student detail |
+| --- | ---: | ---: | ---: |
+| Lesson text fields (slides and script) | 2 | 0 | 2 |
+| Learner records | 1 | 0 | 0 |
+| Entries containing raw error-log text | 1 | 0 | 0 |
 
-To run the standalone reader, use Python 3 and Node.js 18 or newer. The state tests were verified with Node.js 25.9.0.
+To reproduce just this table:
 
 ```sh
-node --test
-python3 -m http.server 8000 --bind 127.0.0.1
+mvn -B -f publication-artifact/pom.xml \
+  '-Dtest=PublishedLessonViewTest#reproducesResponseExposureTable' test
 ```
 
-Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Move between sections and reload to verify learning progress. Narration uses browser text-to-speech when available.
+For the standalone reader, run `node --test` (verified with Node.js 25.9.0) and serve the repository with `python3 -m http.server 8000 --bind 127.0.0.1`. Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) to navigate the synthetic lesson and verify progress restoration.
 
-## Citation and acknowledgments
+## Citation, License & Acknowledgments
 
-Use the [software citation](CITATION.cff) to cite this artifact. The repository is available under the [MIT License](LICENSE). The original backend uses Spring Boot. The isolated Java artifact uses JUnit for verification.
+Use [`CITATION.cff`](CITATION.cff) to cite the software artifact. The repository is released under the [MIT License](LICENSE). The original application uses Spring Boot, and the runnable Java checks use JUnit.
