@@ -1,0 +1,57 @@
+:root {
+  color-scheme: light;
+  font-family: "Avenir Next", Avenir, system-ui, sans-serif;
+  background: #f4f4ef;
+  color: #192521;
+  --muted: #52645b;
+  --line: #dce3db;
+  --green: #205841;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 300px; }
+button { font: inherit; cursor: pointer; }
+button:disabled { opacity: .48; cursor: default; }
+button:focus-visible, summary:focus-visible { outline: 3px solid #407957; outline-offset: 3px; }
+.site-header { background: #fffef9; border-bottom: 1px solid var(--line); }
+.header-inner { max-width: 1250px; margin: auto; padding: 17px clamp(18px, 5vw, 55px); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 11px; font-size: 19px; font-weight: 750; }
+.brand small { font-size: 12px; color: var(--muted); margin-left: 8px; }
+.brand-mark { background: #264f3d; color: #eeffe9; font-family: Georgia, serif; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; }
+.header-caption { color: var(--muted); font-size: 14px; }
+.workspace { width: min(1250px, 100%); margin: 0 auto; padding: 34px clamp(18px, 5vw, 55px) 42px; display: grid; grid-template-columns: minmax(205px, 270px) minmax(0, 1fr); gap: 22px; align-items: start; }
+.outline, .reader, .practice { border: 1px solid var(--line); border-radius: 19px; background: #fffefb; }
+.outline { padding: 22px 17px; }
+.outline h2, .practice h2 { margin: 0; font-size: 17px; }
+.outline p { margin: 6px 0 21px; color: var(--muted); font-size: 14px; }
+.outline nav { display: grid; gap: 7px; }
+.section-button { width: 100%; padding: 11px 9px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: inherit; display: flex; align-items: flex-start; gap: 10px; text-align: left; font-size: 14px; }
+.section-button[aria-current] { background: #eaf2e8; border-color: #d5e4d5; color: #234e38; font-weight: 700; }
+.section-button:hover { border-color: var(--line); }
+.section-index { color: var(--muted); font-size: 12px; padding-top: 1px; font-variant-numeric: tabular-nums; }
+.progress-area { margin-top: 24px; padding-top: 17px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+progress { display: block; width: 100%; accent-color: var(--green); margin: 9px 0 8px; }
+.quiet { background: none; color: var(--green); border: 0; padding: 5px 0; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.study { display: grid; gap: 17px; }
+.reader { padding: 17px; }
+.reader-toolbar { min-height: 30px; padding: 0 6px 10px; color: var(--muted); display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.slide { border-radius: 13px; background: #173d32; color: #f6f9e9; min-height: 340px; padding: clamp(22px, 5vw, 50px); border: 1px solid #214a3e; }
+.slide h1 { max-width: 18ch; margin: 0 0 15px; font: 500 clamp(31px, 5vw, 49px)/1.06 Georgia, serif; letter-spacing: -.025em; }
+.slide p { max-width: 54ch; color: #dfecdc; font-size: 16px; line-height: 1.55; margin: 0 0 21px; }
+.slide ul { padding-left: 20px; margin: 0; line-height: 1.6; font-size: 14px; }
+.slide li + li { margin-top: 5px; }
+.slide li::marker { color: #b1dbaa; }
+.controls { justify-content: flex-end; gap: 8px; padding: 13px 0 0; }
+.button { padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: #fffefb; color: #234a38; font-size: 13px; font-weight: 700; }
+.primary { background: var(--green); border-color: var(--green); color: #fff; }
+.practice { padding: 21px 23px; }
+.practice p { margin: 8px 0 11px; color: var(--muted); line-height: 1.5; font-size: 14px; }
+.practice summary { cursor: pointer; color: var(--green); font-size: 14px; font-weight: 700; }
+.practice details p { margin-bottom: 0; }
+@media (max-width: 720px) {
+  .workspace { grid-template-columns: 1fr; padding-top: 20px; gap: 12px; }
+  .outline { padding: 15px; }
+  .outline p { margin-bottom: 9px; }
+  .progress-area { margin-top: 12px; padding-top: 11px; }
+  .brand small { display: none; }
+  .reader { padding: 11px; }
+}
