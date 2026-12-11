@@ -1,33 +1,30 @@
 # AI Teacher · 智课共生
 
-AI Teacher turns course slides into a student learning workspace. A learner can move between sections, read or listen to the current slide, and return to their saved position.
+AI Teacher is an educational software project that turns instructor materials into interactive lessons. I led the project and worked on the Java/Spring Boot workflows connecting lesson creation, publication, and student learning.
 
-**This repository contains a standalone student-side demo** maintained by Boyang Hu, the AI Teacher project lead. The demo uses a synthetic lesson and local browser progress. The practice prompts and answers are authored examples. Narration uses browser text-to-speech when available.
+## Original teacher-to-student implementation
 
-## Run the demo
+The source excerpts below come from the fused application. They trace the same project identifier from the teacher workspace to the learning page.
 
-From the repository root, serve the folder with Python 3:
+| Source | Engineering behavior |
+| --- | --- |
+| [Teacher workspace and API client](original/teacher-publication.md) | Publish a lesson from an existing project and create its student link. |
+| [Student lesson loader](original/student-lesson.md) | Read the matching published lesson through a signed-in or guest endpoint. |
+| [Spring Boot publication boundary](original/publication-backend.md) | Check the publishing role, reject unpublished records on the student endpoint, and project data into a student-facing view. |
+| [Original Java test excerpts](original/publication-tests.md) | Check that list responses omit content and learning records, public resources hide raw error logs, and hidden lab cases remain private. |
+
+The original Vue student portal is a separate frontend entry point in the fused application. [Entry-point notes](original/README.md) explain its relationship to the course learning page.
+
+## Standalone student reader demo
+
+This repository also includes a small reader **adapted from the project's course-reader logic**. It uses a synthetic lesson, local browser progress, and authored practice questions. The original implementation excerpts above are the code review entry point for the teacher-to-student workflow.
+
+From the repository root:
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [the student workspace](http://127.0.0.1:8000/). Try moving to another section, reloading to resume, and revealing its practice answer. An API key and a database are unnecessary for the demo.
+Open [the student reader](http://127.0.0.1:8000/). Move to another section and reload to test progress restoration. Narration uses browser text-to-speech when available.
 
-## Code and tests
-
-| File | What to review |
-| --- | --- |
-| [Student workspace](src/app.mjs) | Section navigation, narration, and rendering the current lesson state. |
-| [Study state](src/study-state.mjs) | Slide segmentation and progress handling adapted from the platform's student course reader. A shortened lesson clamps the saved section, and a blocked browser store still allows navigation. |
-| [State tests](test/study-state.test.mjs) | Source slide numbering, fallback text, per-lesson progress, reset behavior, and blocked storage. |
-
-Use Node.js 18 or later to run the tests:
-
-```sh
-node --test
-```
-
-## My contributions
-
-I led the AI Teacher project and worked on the Java/Spring Boot workflows that turn teacher materials into lessons students can open and navigate. This demo shows one part of that handoff: preserving the course structure and resuming the learner's place. [Cadence Campus](https://github.com/by-Bo/cadence-campus-open) is my companion sample for backend engineering and integration tests.
+Run `node --test` with Node.js 18 or later for the [reader demo tests](test/study-state.test.mjs). See the [source reference](original/README.md) for the scope of the original excerpts.
