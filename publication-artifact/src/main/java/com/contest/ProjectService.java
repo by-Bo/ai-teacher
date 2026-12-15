@@ -2,10 +2,150 @@ package com.contest;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.time.Instant;
 
-/** Original publication view and supporting data types from the fused AI Teacher edition. */
+/** In-memory extract of the fused edition. No web session, database or model is started. */
 public final class ProjectService {
-    private ProjectService() {
+    private final Map<String, ProjectRecord> projects = new LinkedHashMap<>();
+
+    // The test supplies fixtures in place of the platform's database initialization.
+    ProjectService(ProjectRecord... records) {
+        for (ProjectRecord record : records) {
+            projects.put(record.getId(), record);
+        }
+    }
+
+    public synchronized ProjectRecord getProject(String username, String projectId) {
+        ProjectRecord record = projects.get(projectId);
+        if (record == null) {
+            throw new ProjectException("项目不存在");
+        }
+        String normalized = username == null ? "" : username.trim().toLowerCase();
+        if (!normalized.equals(record.getUsername())) {
+            throw new ProjectException("无权访问该项目");
+        }
+        return record;
+    }
+
+    public synchronized ProjectRecord publishProject(
+            String username,
+            String projectId,
+            String lessonTitle,
+            String lessonIntro,
+            String audioUrl,
+            String digitalUrl
+    ) {
+        ProjectRecord record = getProject(username, projectId);
+        record.setPublished(true);
+        record.setPublishedAt(Instant.now().toString());
+        record.setLessonTitle(isBlank(lessonTitle) ? record.getName() : lessonTitle.trim());
+        record.setLessonIntro(isBlank(lessonIntro) ? record.getSummary() : lessonIntro.trim());
+        if (audioUrl != null) {
+            record.setAudioUrl(audioUrl.trim());
+        }
+        if (digitalUrl != null) {
+            record.setDigitalUrl(digitalUrl.trim());
+        }
+        record.setUpdatedAt(Instant.now().toString());
+        projects.put(projectId, record);
+        return record;
+    }
+
+    public synchronized List<ProjectRecord> listPublishedProjects() {
+        List<ProjectRecord> items = new ArrayList<>();
+        for (ProjectRecord record : projects.values()) {
+            if (record.isPublished()) {
+                items.add(record);
+            }
+        }
+        items.sort(Comparator.comparing(ProjectRecord::getPublishedAt, Comparator.nullsLast(String::compareTo)).reversed());
+        return items;
+    }
+
+    public synchronized List<PublishedLessonView> listPublishedLessonViews() {
+        List<PublishedLessonView> items = new ArrayList<>();
+        for (ProjectRecord record : listPublishedProjects()) {
+            items.add(PublishedLessonView.from(record, false));
+        }
+        return items;
+    }
+
+    public synchronized ProjectRecord getPublishedProject(String projectId) {
+        ProjectRecord record = projects.get(projectId);
+        if (record == null || !record.isPublished()) {
+            throw new ProjectException("智课不存在或尚未发布");
+        }
+        return record;
+    }
+
+    public synchronized PublishedLessonView getPublishedLessonView(String projectId) {
+        return PublishedLessonView.from(getPublishedProject(projectId), true);
+    }
+
+    private boolean isBlank(String value) {
+        return value == null || value.trim().isEmpty();
+    }
+
+    public String buildComputerContext(ProjectRecord record, String preferredResourceId) {
+        return buildComputerContext(record, preferredResourceId, true);
+    }
+
+    public String buildPublishedComputerContext(ProjectRecord record, String preferredResourceId) {
+        return buildComputerContext(record, preferredResourceId, false);
+    }
+
+    private String buildComputerContext(
+            ProjectRecord record,
+            String preferredResourceId,
+            boolean includeRawErrorLogs
+    ) {
+        if (record == null || record.getResources() == null || record.getResources().isEmpty()) {
+            return "";
+        }
+        StringBuilder context = new StringBuilder();
+        for (ProjectResource resource : record.getResources()) {
+            if (preferredResourceId != null && !preferredResourceId.isBlank()
+                    && !preferredResourceId.equals(resource.getId())) {
+                continue;
+            }
+            appendResourceContext(context, resource, includeRawErrorLogs);
+        }
+        if (context.length() == 0 && preferredResourceId != null && !preferredResourceId.isBlank()) {
+            for (ProjectResource resource : record.getResources()) {
+                appendResourceContext(context, resource, includeRawErrorLogs);
+            }
+        }
+        return context.length() > 12000 ? context.substring(0, 12000) : context.toString();
+    }
+
+    private void appendResourceContext(
+            StringBuilder context,
+            ProjectResource resource,
+            boolean includeRawErrorLogs
+    ) {
+        context.append("\n【资源：").append(clean(resource.getFileName())).append("】")
+                .append("\n类型：").append(clean(resource.getResourceType()))
+                .append("，语言：").append(clean(resource.getLanguage()))
+                .append("\n结构摘要：").append(clean(resource.getStructuredContent()));
+        if (includeRawErrorLogs || !"error_log".equals(resource.getResourceType())) {
+            context.append("\n内容：\n").append(clean(resource.getRawContent()));
+        } else {
+            context.append("\n内容：公开学习模式下已隐藏错误日志原文");
+        }
+        context.append("\n");
+    }
+
+    private static String clean(String value) {
+        return value == null ? "" : value.trim();
+    }
+
+    public static class ProjectException extends RuntimeException {
+        public ProjectException(String message) {
+            super(message);
+        }
     }
 
     public static class ProjectRecord {

@@ -6,7 +6,9 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PublishedLessonViewTest {
@@ -83,6 +85,62 @@ class PublishedLessonViewTest {
         printRow("Lesson text fields (slides and script)", lessonText);
         printRow("Learner records", learnerRecords);
         printRow("Entries containing raw error-log text", rawErrorLogs);
+    }
+
+    @Test
+    void publicationKeepsTheSameIdFromDraftToStudentDetail() {
+        ProjectService.ProjectRecord draft = sampleProject();
+        draft.setUsername("teacher");
+        draft.setName("Java lab");
+        draft.setSummary("Reading stack traces");
+        ProjectService service = new ProjectService(draft);
+        String id = draft.getId();
+
+        assertTrue(service.listPublishedLessonViews().isEmpty());
+        assertThrows(ProjectService.ProjectException.class, () -> service.getPublishedLessonView(id));
+        assertThrows(ProjectService.ProjectException.class, () -> service.getPublishedLessonView("missing"));
+        assertThrows(ProjectService.ProjectException.class,
+                () -> service.publishProject("another-owner", id, "Other title", "", null, null));
+        assertFalse(draft.isPublished());
+
+        service.publishProject("teacher", id, "  Debugging  ", " ", null, null);
+        List<ProjectService.PublishedLessonView> catalog = service.listPublishedLessonViews();
+        assertEquals(1, catalog.size());
+        ProjectService.PublishedLessonView card = catalog.get(0);
+        assertEquals(id, card.getId());
+        assertEquals("Debugging", card.getLessonTitle());
+        assertEquals("Reading stack traces", card.getLessonIntro());
+        assertNull(card.getScript());
+
+        ProjectService.PublishedLessonView detail = service.getPublishedLessonView(card.getId());
+        assertEquals(id, detail.getId());
+        assertEquals(draft.getScript(), detail.getScript());
+        assertTrue(detail.getLearningRecords().isEmpty());
+        assertEquals("", detail.getResources().get(1).getRawContent());
+    }
+
+    @Test
+    void publicQuestionContextHidesRawErrorLogs() {
+        ProjectService.ProjectRecord record = sampleProject();
+        ProjectService service = new ProjectService(record);
+        String raw = record.getResources().get(1).getRawContent();
+        assertTrue(service.buildComputerContext(record, "log").contains(raw));
+
+        String context = service.buildPublishedComputerContext(record, "log");
+        assertTrue(context.contains("NullPointerException"));
+        assertTrue(context.contains("已隐藏错误日志原文"));
+        assertFalse(context.contains(raw));
+        assertFalse(context.contains("public class Demo"));
+    }
+
+    @Test
+    void missingResourceFallsBackToAllResourcesWithoutRestoringRawLogs() {
+        ProjectService.ProjectRecord record = sampleProject();
+        ProjectService service = new ProjectService(record);
+        String context = service.buildPublishedComputerContext(record, "missing");
+        assertTrue(context.contains("public class Demo {}"));
+        assertTrue(context.contains("NullPointerException"));
+        assertFalse(context.contains(record.getResources().get(1).getRawContent()));
     }
 
     private static long countPresent(String... fields) {

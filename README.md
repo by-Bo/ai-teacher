@@ -9,6 +9,8 @@ flowchart LR
     View -->|"Catalog or lesson detail"| Student["Student workspace"]
 ```
 
+[中文项目说明与运行步骤](docs/lesson-workflow.zh-CN.md) · [Publication and Q&A tests](publication-artifact/README.md)
+
 ## Abstract / Overview
 
 Instructor-authored course projects combine lesson materials, learning records, and diagnostic data. Returning the original project record would make more fields available than the student catalog or lesson page needs. AI Teacher preserves the project identifier across publication and applies a different student response projection for each view. In the public synthetic fixture, the lesson-detail projection retains both lesson text fields while reducing exposed learner records and entries containing raw error-log text from one each to zero. These counts describe the software artifact. See the [unpublished study overview](research/README.md) for the courseware question-answering research.
@@ -24,8 +26,9 @@ Instructor-authored course projects combine lesson materials, learning records, 
 ```text
 publication-artifact/
   pom.xml                 Java build and pinned test dependencies
-  src/main/java/          Original publication projection and supporting types
-  src/test/java/          Projection checks and response exposure comparison
+  src/main/java/          Publication, student views and Q&A resource context
+  src/test/java/          Workflow tests and response exposure comparison
+docs/                     Illustrated workflow and reproduction guide in Chinese
 original/                 Source excerpts for publishing and student lookup
 research/                 Public overview of the unpublished study
 src/ and index.html       Standalone student reader
@@ -33,7 +36,7 @@ test/                     Reader state and progress checks
 CITATION.cff              Software citation metadata
 ```
 
-[`reproducesResponseExposureTable`](publication-artifact/src/test/java/com/contest/PublishedLessonViewTest.java#L59) reproduces the table below. The [research overview](research/README.md) records the manuscript's publication status.
+[`reproducesResponseExposureTable`](publication-artifact/src/test/java/com/contest/PublishedLessonViewTest.java#L61) reproduces the table below. The [research overview](research/README.md) records the manuscript's publication status.
 
 ## Reproducibility & Quick Start
 
@@ -42,6 +45,8 @@ CITATION.cff              Software citation metadata
 ```sh
 mvn -B -f publication-artifact/pom.xml test
 ```
+
+The tests start with a draft, check who can publish it, and use the catalog ID to open the published lesson. They also check which resource text reaches the public question context. These checks run in memory without a model or database. The standalone reader below uses its own sample lesson.
 
 #### Response exposure comparison
 
